@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>З Новим роком!</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="snowCanvas"></canvas>
+  <div id="snowflakeField" aria-hidden="true"></div>
+  <div id="cornerSnowflakeBL" class="cornerSnowflakeBL" aria-hidden="true"></div>
+  <div id="cornerSnowflakeBR" class="cornerSnowflakeBR" aria-hidden="true"></div>
+
+  <button id="soundToggle" class="soundToggle" type="button" aria-label="Увімкнути або вимкнути звук">🔊</button>
+
+  <section class="screen active" id="timerScreen">
+    <p class="subtitle">До Нового Року</p>
+    <div class="timer">
+      <div class="timeBox"><span id="days">00</span><small>днів</small></div>
+      <div class="timeBox"><span id="hours">00</span><small>годин</small></div>
+      <div class="timeBox"><span id="minutes">00</span><small>хвилин</small></div>
+      <div class="timeBox"><span id="seconds">00</span><small>секунд</small></div>
+    </div>
+  </section>
+
+  <section class="screen" id="envelopeScreen">
+    <p class="pressLabel">НАТИСНИ</p>
+    <div class="envelopeWrapper">
+      <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Відкрити конверт">
+        <div class="envBody"></div>
+        <div class="envLetter"></div>
+        <div class="envFront"></div>
+        <div class="envFlap"></div>
+        <div class="waxSeal">
+          <svg viewBox="0 0 40 40">
+            <circle cx="20" cy="20" r="18" fill="#a81a1a" stroke="#660c0c" stroke-width="1.5"/>
+            <circle cx="20" cy="20" r="14.5" fill="#c72626"/>
+            <path d="M20 9 L22.5 15 L29 15 L23.8 19 L25.8 25.5 L20 21.5 L14.2 25.5 L16.2 19 L11 15 L17.5 15 Z" fill="#ffd859"/>
+          </svg>
+        </div>
+      </div>
+      <div class="envCatPeek" id="envCatPeek"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="catScreen">
+    <div class="messageCardAnchor" id="messageCardAnchor">
+      <div class="catOnCard" id="catOnCard"></div>
+      <div class="messageFrame" id="messageFrame">
+        <p class="messageText" id="messageText"></p>
+      </div>
+      <div class="catUnderCard" id="catUnderCard"></div>
+    </div>
+    <div class="catOnScreen" id="catOnScreen"></div>
+  </section>
+
+  <section class="screen" id="inviteScreen">
+    <div class="messageCardAnchor">
+      <div class="messageFrame inviteBox">
+        <h2 class="inviteTitle">Запрошення</h2>
+        <p class="inviteText">Підемо на святкову виставу у <strong>Львівський органний зал</strong>?</p>
+        <div class="buttonsRow">
+          <button class="btn btnAccept" id="acceptBtn" type="button">Прийняти</button>
+          <button class="btn btnDecline" id="declineBtn" type="button">Відхилити</button>
+        </div>
+      </div>
+    </div>
+    <div class="catOnScreen" id="inviteCat"></div>
+  </section>
+
+  <section class="screen" id="finalScreen">
+    <div class="messageCardAnchor">
+      <div class="messageFrame inviteBox">
+        <h2 class="inviteTitle">Ура! Домовились!</h2>
+        <p class="inviteText">Чекаю на нашу новорічну виставу у Львівському органному залі.</p>
+      </div>
+      <div class="catUnderCard" id="finalCat"></div>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>

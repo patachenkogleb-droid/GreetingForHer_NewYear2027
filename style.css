@@ -1,0 +1,565 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background-color: #0d1f38;
+  color: #ffffff;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  position: relative;
+}
+
+#snowCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+#snowflakeField {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.edgeSnowflake {
+  position: fixed;
+  pointer-events: none;
+}
+
+.edgeSnowflake svg,
+.cornerSnowflakeBL svg,
+.cornerSnowflakeBR svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cornerSnowflakeBL {
+  position: fixed;
+  left: -120px;
+  bottom: -120px;
+  width: 360px;
+  height: 360px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.cornerSnowflakeBR {
+  position: fixed;
+  right: -120px;
+  bottom: -120px;
+  width: 340px;
+  height: 340px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.soundToggle {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 60;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  background: rgba(13, 31, 56, 0.75);
+  color: #ffffff;
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.soundToggle:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.screen {
+  position: fixed;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 10;
+  padding: 20px;
+}
+
+.screen.active {
+  display: flex;
+}
+
+.screen.active button,
+.screen.active .envelope {
+  pointer-events: auto;
+}
+
+.subtitle {
+  font-size: 1.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  margin-bottom: 18px;
+}
+
+.timer {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.timeBox {
+  background: rgba(13, 31, 56, 0.85);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-radius: 16px;
+  padding: 16px 14px;
+  min-width: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.timeBox span {
+  font-size: 2.7rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.timeBox small {
+  font-size: 0.85rem;
+  opacity: 0.9;
+  margin-top: 6px;
+}
+
+.pressLabel {
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  margin-bottom: 24px;
+  animation: pulseLabel 1.4s infinite ease-in-out;
+}
+
+.envelopeWrapper {
+  position: relative;
+  width: 260px;
+  height: 170px;
+}
+
+.envelope {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  z-index: 12;
+  transition: transform 0.25s ease, opacity 0.45s ease;
+}
+
+.envelope:hover {
+  transform: scale(1.04);
+}
+
+.envBody {
+  position: absolute;
+  inset: 0;
+  background: #e9d8a6;
+  border-radius: 10px;
+  border: 2px solid #8c7640;
+}
+
+.envLetter {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 12px;
+  height: 132px;
+  background: #ffffff;
+  border-radius: 6px;
+  border: 1px solid #d5d5d5;
+  transition: transform 0.55s ease 0.15s;
+  z-index: 2;
+}
+
+.envFront {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(155deg, transparent 50%, #f4ead5 50%),
+              linear-gradient(205deg, transparent 50%, #efe1c4 50%);
+  border-radius: 10px;
+  z-index: 3;
+}
+
+.envFlap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-left: 130px solid transparent;
+  border-right: 130px solid transparent;
+  border-top: 96px solid #d9c28a;
+  transform-origin: top center;
+  transition: transform 0.5s ease;
+  z-index: 4;
+}
+
+.waxSeal {
+  position: absolute;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 48px;
+  height: 48px;
+  z-index: 5;
+  transition: transform 0.45s ease, opacity 0.3s ease;
+}
+
+.envelope.open .envFlap {
+  transform: rotateX(180deg);
+  z-index: 1;
+}
+
+.envelope.open .waxSeal {
+  transform: translateX(-50%) translateY(46px) rotate(18deg);
+  opacity: 0;
+}
+
+.envelope.open .envLetter {
+  transform: translateY(-64px);
+}
+
+.envelope.fadeOut {
+  opacity: 0;
+  transform: scale(0.84);
+}
+
+.envCatPeek {
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 220px;
+  height: 154px;
+  transform: translateX(-50%) translateY(-40px);
+  opacity: 0;
+  z-index: 8;
+  pointer-events: none;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.25s, opacity 0.35s ease 0.25s;
+}
+
+.envelope.open + .envCatPeek {
+  opacity: 1;
+  transform: translateX(-50%) translateY(112px);
+}
+
+.messageCardAnchor {
+  position: relative;
+  width: 92%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 10;
+}
+
+.messageFrame {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  background: #ffffff;
+  color: #111111;
+  border: 3px solid #1b1714;
+  border-radius: 20px;
+  padding: 26px 28px;
+  min-height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+.messageFrame.hasCatOnTop {
+  padding-top: 34px;
+}
+
+.messageText {
+  font-size: 1.32rem;
+  font-weight: 500;
+  line-height: 1.48;
+  color: #111111;
+}
+
+.inviteBox {
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px 24px;
+}
+
+.inviteTitle {
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: #b81f1f;
+}
+
+.inviteText {
+  font-size: 1.15rem;
+  line-height: 1.5;
+  color: #111111;
+}
+
+.buttonsRow {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.btn {
+  padding: 12px 28px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  border: 2px solid #1b1714;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+
+.btnAccept {
+  background: #27ae60;
+  color: #ffffff;
+}
+
+.btnAccept:hover {
+  background: #2ecc71;
+  transform: scale(1.05);
+}
+
+.btnDecline {
+  background: #c0392b;
+  color: #ffffff;
+  z-index: 50;
+}
+
+.catUnderCard {
+  position: relative;
+  z-index: 8;
+  margin-top: -18px;
+  pointer-events: none;
+}
+
+.catUnderCard svg,
+.catOnCard svg,
+.catOnScreen svg,
+.envCatPeek svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.cat-state-1 {
+  width: 240px;
+  height: 168px;
+  animation: state1Peek 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards, state1Purr 2.2s ease-in-out 0.65s infinite;
+}
+
+.cat-state-2 {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  transform-origin: center bottom;
+  width: 240px;
+  height: 245px;
+  z-index: 12;
+  animation: state2Breath 3.2s ease-in-out infinite;
+}
+
+.cat-state-3 {
+  position: fixed;
+  bottom: 0;
+  left: -260px;
+  width: 245px;
+  height: 146px;
+  z-index: 12;
+  animation-name: state3RunRight;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.cat-state-4 {
+  position: fixed;
+  bottom: 0;
+  left: 36px;
+  width: 220px;
+  height: 190px;
+  overflow: hidden;
+  z-index: 12;
+}
+
+.cat-state-4 svg {
+  overflow: hidden;
+}
+
+.s4PawRight {
+  transform: translateY(115px);
+  animation: s4SlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+}
+
+.s4PawLeft {
+  transform: translateY(115px);
+  animation: s4SlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.65s forwards;
+}
+
+.s4BodyHead {
+  transform: translateY(185px);
+  animation: s4SlideUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 1.15s forwards;
+}
+
+.s4Gaze {
+  animation: s4EyeGaze 4.8s ease-in-out 2s infinite;
+}
+
+.cat-state-5 {
+  position: fixed;
+  left: 48px;
+  bottom: -10px;
+  width: 220px;
+  height: 240px;
+  transform-origin: 50% 95%;
+  transform: rotate(30deg);
+  z-index: 4;
+}
+
+.cat-state-6 {
+  position: absolute;
+  top: -84px;
+  right: -28px;
+  width: 260px;
+  height: 165px;
+  z-index: 14;
+  pointer-events: none;
+}
+
+@keyframes pulseLabel {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+
+@keyframes state1Peek {
+  from { transform: translateY(-42px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes state1Purr {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(4px); }
+}
+
+@keyframes state2Breath {
+  0%, 100% { transform: translateX(-50%) scaleY(1); }
+  50% { transform: translateX(-50%) scaleY(1.022); }
+}
+
+@keyframes state3RunRight {
+  from { left: -260px; }
+  to { left: calc(100vw + 40px); }
+}
+
+@keyframes s4SlideUp {
+  to { transform: translateY(0); }
+}
+
+@keyframes s4EyeGaze {
+  0% { transform: translateX(0); }
+  4% { transform: translateX(5px); }
+  16% { transform: translateX(5px); }
+  21% { transform: translateX(-5px); }
+  33% { transform: translateX(-5px); }
+  37.5% { transform: translateX(0); }
+  100% { transform: translateX(0); }
+}
+
+@media (max-width: 480px) {
+  .timeBox {
+    min-width: 74px;
+    padding: 12px 10px;
+  }
+  .timeBox span {
+    font-size: 2rem;
+  }
+  .messageFrame {
+    padding: 20px 18px;
+  }
+  .messageFrame.hasCatOnTop {
+    padding-top: 28px;
+  }
+  .messageText {
+    font-size: 1.12rem;
+  }
+  .cornerSnowflakeBL {
+    left: -84px;
+    bottom: -84px;
+    width: 252px;
+    height: 252px;
+  }
+  .cornerSnowflakeBR {
+    right: -84px;
+    bottom: -84px;
+    width: 238px;
+    height: 238px;
+  }
+  .cat-state-1 {
+    width: 196px;
+    height: 137px;
+  }
+  .envCatPeek {
+    width: 185px;
+    height: 130px;
+  }
+  .cat-state-2 {
+    width: 186px;
+    height: 190px;
+  }
+  .cat-state-3 {
+    width: 185px;
+    height: 110px;
+  }
+  .cat-state-4 {
+    left: 16px;
+    width: 165px;
+    height: 142px;
+  }
+  .cat-state-5 {
+    left: 34px;
+    bottom: -7px;
+    width: 154px;
+    height: 168px;
+  }
+  .cat-state-6 {
+    width: 187px;
+    height: 119px;
+    top: -60.5px;
+    right: -14px;
+  }
+}

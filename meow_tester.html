@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тестер нявів</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      min-height: 100vh;
+      background: #0d1f38;
+      color: #ffffff;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      padding: 24px;
+      text-align: center;
+      user-select: none;
+    }
+    .label {
+      font-size: 1.5rem;
+      font-weight: 600;
+      line-height: 1.4;
+      cursor: pointer;
+      min-height: 2.8em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .controls {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    button {
+      background: #ffffff;
+      color: #0d1f38;
+      border: 2px solid #2b548a;
+      border-radius: 12px;
+      padding: 12px 24px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #eaf2ff;
+    }
+  </style>
+</head>
+<body>
+  <div id="soundLabel" class="label">1 / 32 — М'який класичний мяв</div>
+  <div class="controls">
+    <button id="prevBtn" type="button">Попередній звук</button>
+    <button id="nextBtn" type="button">Наступний звук</button>
+  </div>
+
+  <script>
+    const meows = [
+      { name: "М'який класичний мяв", dur: 0.56, p: [290, 440, 380, 270], f1: [380, 740, 460], f2: [920, 1520, 960], lp: [700, 1700, 950], trill: 0, vibRate: 5.2, vibDepth: 5, air: 0.09, vol: 0.34, wave: "sawtooth" },
+      { name: "Глибокий басовий няв", dur: 0.64, p: [195, 290, 255, 185], f1: [320, 620, 380], f2: [780, 1280, 820], lp: [620, 1300, 760], trill: 0, vibRate: 4.5, vibDepth: 4, air: 0.11, vol: 0.38, wave: "sawtooth" },
+      { name: "Сонний ледачий м'яу", dur: 0.85, p: [265, 345, 300, 210], f1: [340, 610, 390], f2: [850, 1260, 780], lp: [560, 1200, 650], trill: 0, vibRate: 3.8, vibDepth: 5, air: 0.14, vol: 0.32, wave: "triangle" },
+      { name: "Коротке привітне ня", dur: 0.24, p: [330, 505, 480, 420], f1: [420, 820, 680], f2: [1050, 1780, 1450], lp: [900, 2100, 1500], trill: 0, vibRate: 6, vibDepth: 3, air: 0.08, vol: 0.30, wave: "triangle" },
+      { name: "Питаючий м-яу?", dur: 0.46, p: [285, 360, 470, 535], f1: [380, 690, 840], f2: [900, 1460, 1800], lp: [700, 1850, 2000], trill: 0, vibRate: 5.5, vibDepth: 4, air: 0.08, vol: 0.32, wave: "sawtooth" },
+      { name: "Лагідний мрр-яу", dur: 0.62, p: [270, 430, 390, 295], f1: [360, 700, 480], f2: [860, 1480, 980], lp: [640, 1550, 920], trill: 26, vibRate: 5, vibDepth: 4, air: 0.12, vol: 0.36, wave: "sawtooth" },
+      { name: "Трель-вітання прр-ня", dur: 0.48, p: [295, 410, 520, 460], f1: [380, 760, 620], f2: [960, 1720, 1340], lp: [760, 1900, 1400], trill: 28, vibRate: 6, vibDepth: 5, air: 0.10, vol: 0.34, wave: "sawtooth" },
+      { name: "Ніжний муркітливий мр-мяв", dur: 0.58, p: [240, 350, 325, 245], f1: [340, 640, 440], f2: [820, 1320, 900], lp: [600, 1350, 820], trill: 24, vibRate: 4.2, vibDepth: 3, air: 0.13, vol: 0.36, wave: "sawtooth" },
+      { name: "Радісний мя-а-ав", dur: 0.54, p: [330, 540, 485, 395], f1: [440, 860, 620], f2: [1100, 1880, 1300], lp: [860, 2200, 1350], trill: 0, vibRate: 5.8, vibDepth: 6, air: 0.08, vol: 0.32, wave: "sawtooth" },
+      { name: "Повільний протяжний м-я-а-у", dur: 0.96, p: [275, 435, 370, 240], f1: [350, 780, 420], f2: [880, 1620, 860], lp: [620, 1750, 820], trill: 0, vibRate: 4.8, vibDepth: 7, air: 0.10, vol: 0.34, wave: "sawtooth" },
+      { name: "Хриплуватий ранковий мех-ав", dur: 0.52, p: [220, 320, 275, 190], f1: [340, 680, 410], f2: [820, 1400, 840], lp: [650, 1500, 800], trill: 18, vibRate: 9, vibDepth: 8, air: 0.24, vol: 0.36, wave: "sawtooth" },
+      { name: "Вимогливий чіткий мяу", dur: 0.42, p: [340, 520, 460, 310], f1: [460, 880, 560], f2: [1120, 1920, 1180], lp: [900, 2300, 1200], trill: 0, vibRate: 6.2, vibDepth: 5, air: 0.09, vol: 0.38, wave: "sawtooth" },
+      { name: "Короткий діловий мяв", dur: 0.26, p: [285, 410, 370, 260], f1: [390, 730, 480], f2: [940, 1550, 980], lp: [760, 1750, 960], trill: 0, vibRate: 5, vibDepth: 3, air: 0.08, vol: 0.32, wave: "sawtooth" },
+      { name: "Незадоволений низький меу", dur: 0.32, p: [260, 250, 215, 175], f1: [400, 480, 340], f2: [950, 1080, 720], lp: [780, 1050, 640], trill: 0, vibRate: 8, vibDepth: 7, air: 0.14, vol: 0.36, wave: "sawtooth" },
+      { name: "Буркітливий мр-р-ау", dur: 0.56, p: [210, 285, 240, 180], f1: [320, 590, 370], f2: [760, 1200, 760], lp: [580, 1250, 680], trill: 23, vibRate: 7, vibDepth: 6, air: 0.18, vol: 0.38, wave: "sawtooth" },
+      { name: "Жалісний мі-і-у", dur: 0.88, p: [350, 455, 310, 200], f1: [420, 740, 380], f2: [1080, 1620, 820], lp: [780, 1700, 720], trill: 0, vibRate: 6.4, vibDepth: 11, air: 0.13, vol: 0.34, wave: "triangle" },
+      { name: "Тихий прохальний міу?", dur: 0.44, p: [320, 420, 465, 490], f1: [400, 690, 780], f2: [1040, 1600, 1720], lp: [760, 1680, 1780], trill: 0, vibRate: 5.5, vibDepth: 4, air: 0.14, vol: 0.25, wave: "triangle" },
+      { name: "Ображений уривчастий мня", dur: 0.28, p: [315, 425, 320, 215], f1: [420, 760, 430], f2: [1060, 1650, 880], lp: [820, 1850, 820], trill: 0, vibRate: 8.5, vibDepth: 8, air: 0.12, vol: 0.34, wave: "sawtooth" },
+      { name: "Драматичний м-я-а-а-у", dur: 1.08, p: [280, 490, 395, 220], f1: [360, 820, 410], f2: [880, 1760, 820], lp: [620, 2000, 760], trill: 0, vibRate: 5.6, vibDepth: 12, air: 0.11, vol: 0.36, wave: "sawtooth" },
+      { name: "Подвійний няв ня-ня", double: true, secondDelay: 0.26, dur: 0.21, p: [310, 460, 420, 310], f1: [410, 790, 560], f2: [1020, 1700, 1200], lp: [820, 1950, 1250], trill: 0, vibRate: 5.5, vibDepth: 3, air: 0.08, vol: 0.30, wave: "sawtooth" },
+      { name: "Короткий чирп-вітання", dur: 0.22, p: [310, 560, 620, 510], f1: [420, 840, 720], f2: [1040, 1850, 1520], lp: [840, 2050, 1500], trill: 30, vibRate: 6.5, vibDepth: 4, air: 0.10, vol: 0.30, wave: "triangle" },
+      { name: "Повітряний шепотливий ха-мяв", dur: 0.48, p: [265, 385, 345, 250], f1: [360, 680, 460], f2: [880, 1420, 920], lp: [700, 1500, 880], trill: 0, vibRate: 4.8, vibDepth: 4, air: 0.30, vol: 0.30, wave: "triangle" },
+      { name: "Оксамитовий баритон м-а-о-у", dur: 0.68, p: [220, 325, 295, 205], f1: [320, 640, 380], f2: [720, 1180, 740], lp: [580, 1300, 720], trill: 0, vibRate: 4.6, vibDepth: 5, air: 0.10, vol: 0.38, wave: "sawtooth" },
+      { name: "Грайливий стрибучий мі-яу", dur: 0.38, p: [325, 480, 360, 510], f1: [420, 820, 760], f2: [1040, 1800, 1650], lp: [800, 2000, 1700], trill: 0, vibRate: 5.8, vibDepth: 5, air: 0.08, vol: 0.31, wave: "triangle" },
+      { name: "Сердитий короткий рряу", dur: 0.30, p: [250, 360, 270, 195], f1: [380, 720, 420], f2: [880, 1480, 860], lp: [720, 1600, 820], trill: 22, vibRate: 12, vibDepth: 11, air: 0.22, vol: 0.38, wave: "sawtooth" },
+      { name: "Попереджувальний мрр-вау", dur: 0.62, p: [200, 295, 250, 165], f1: [300, 560, 350], f2: [700, 1140, 700], lp: [520, 1180, 620], trill: 20, vibRate: 6.5, vibDepth: 8, air: 0.18, vol: 0.38, wave: "sawtooth" },
+      { name: "Плаксивий тремтячий мі-у-у", dur: 0.80, p: [330, 420, 350, 240], f1: [400, 700, 420], f2: [1020, 1540, 860], lp: [740, 1600, 760], trill: 0, vibRate: 7.4, vibDepth: 14, air: 0.12, vol: 0.32, wave: "triangle" },
+      { name: "Втомлене зітхання-мяв", dur: 0.72, p: [255, 290, 235, 175], f1: [360, 540, 350], f2: [820, 1120, 720], lp: [620, 1080, 620], trill: 0, vibRate: 3.5, vibDepth: 4, air: 0.26, vol: 0.30, wave: "triangle" },
+      { name: "М'яке кошенятко", dur: 0.40, p: [420, 610, 550, 430], f1: [520, 960, 680], f2: [1280, 2100, 1480], lp: [940, 2350, 1450], trill: 0, vibRate: 6.2, vibDepth: 5, air: 0.10, vol: 0.24, wave: "triangle" },
+      { name: "Резонансний м-о-я-о", dur: 0.64, p: [260, 385, 340, 250], f1: [350, 620, 450], f2: [780, 1280, 820], lp: [600, 1380, 800], trill: 0, vibRate: 4.8, vibDepth: 6, air: 0.08, vol: 0.36, wave: "sawtooth" },
+      { name: "Трискладовий мрр-мі-яу", double: true, secondDelay: 0.20, dur: 0.38, p: [265, 440, 395, 300], f1: [370, 760, 520], f2: [890, 1620, 1080], lp: [680, 1750, 1050], trill: 26, vibRate: 5.5, vibDepth: 4, air: 0.11, vol: 0.33, wave: "sawtooth" },
+      { name: "Фінальний тихий ня-у", dur: 0.54, p: [285, 405, 355, 255], f1: [360, 680, 430], f2: [900, 1450, 860], lp: [680, 1520, 840], trill: 0, vibRate: 4.4, vibDepth: 4, air: 0.13, vol: 0.26, wave: "triangle" }
+    ];
+
+    let ctx = null;
+    let noiseBuffer = null;
+    let currentIndex = 0;
+
+    const labelEl = document.getElementById("soundLabel");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    function ensureAudio() {
+      if(!ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        ctx = new AudioCtx();
+        const len = ctx.sampleRate * 1.5;
+        noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for(let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      }
+      if(ctx.state === "suspended") ctx.resume();
+    }
+
+    function playOneMeow(cfg, startOffset) {
+      const now = ctx.currentTime + startOffset;
+      const d = cfg.dur;
+
+      const oscMain = ctx.createOscillator();
+      oscMain.type = cfg.wave;
+      const oscSub = ctx.createOscillator();
+      oscSub.type = "triangle";
+
+      const subGain = ctx.createGain();
+      subGain.gain.value = 0.55;
+
+      const vib = ctx.createOscillator();
+      const vibGain = ctx.createGain();
+      vib.frequency.value = cfg.vibRate;
+      vibGain.gain.value = cfg.vibDepth;
+      vib.connect(vibGain);
+      vibGain.connect(oscMain.frequency);
+      vibGain.connect(oscSub.frequency);
+
+      [oscMain, oscSub].forEach(o => {
+        o.frequency.setValueAtTime(cfg.p[0], now);
+        o.frequency.exponentialRampToValueAtTime(cfg.p[1], now + d * 0.24);
+        o.frequency.exponentialRampToValueAtTime(cfg.p[2], now + d * 0.62);
+        o.frequency.exponentialRampToValueAtTime(cfg.p[3], now + d);
+      });
+
+      const voiceBus = ctx.createGain();
+      voiceBus.gain.value = 1;
+
+      if(cfg.trill > 0) {
+        const trillOsc = ctx.createOscillator();
+        trillOsc.frequency.value = cfg.trill;
+        const trillGain = ctx.createGain();
+        trillGain.gain.setValueAtTime(0.45, now);
+        trillGain.gain.linearRampToValueAtTime(0.02, now + d * 0.45);
+        trillOsc.connect(trillGain);
+        trillGain.connect(voiceBus.gain);
+        trillOsc.start(now);
+        trillOsc.stop(now + d + 0.05);
+      }
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = noiseBuffer;
+      const airGain = ctx.createGain();
+      airGain.gain.value = cfg.air;
+
+      const lp = ctx.createBiquadFilter();
+      lp.type = "lowpass";
+      lp.Q.value = 0.9;
+      lp.frequency.setValueAtTime(cfg.lp[0], now);
+      lp.frequency.exponentialRampToValueAtTime(cfg.lp[1], now + d * 0.28);
+      lp.frequency.exponentialRampToValueAtTime(cfg.lp[2], now + d);
+
+      const f1 = ctx.createBiquadFilter();
+      f1.type = "bandpass";
+      f1.Q.value = 3.2;
+      f1.frequency.setValueAtTime(cfg.f1[0], now);
+      f1.frequency.exponentialRampToValueAtTime(cfg.f1[1], now + d * 0.28);
+      f1.frequency.exponentialRampToValueAtTime(cfg.f1[2], now + d);
+
+      const f2 = ctx.createBiquadFilter();
+      f2.type = "bandpass";
+      f2.Q.value = 4.2;
+      f2.frequency.setValueAtTime(cfg.f2[0], now);
+      f2.frequency.exponentialRampToValueAtTime(cfg.f2[1], now + d * 0.28);
+      f2.frequency.exponentialRampToValueAtTime(cfg.f2[2], now + d);
+
+      const f2Gain = ctx.createGain();
+      f2Gain.gain.value = 0.5;
+
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, now);
+      env.gain.exponentialRampToValueAtTime(cfg.vol, now + Math.min(0.06, d * 0.2));
+      env.gain.exponentialRampToValueAtTime(cfg.vol * 0.78, now + d * 0.62);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + d);
+
+      oscMain.connect(voiceBus);
+      oscSub.connect(subGain);
+      subGain.connect(voiceBus);
+      noise.connect(airGain);
+      airGain.connect(voiceBus);
+
+      voiceBus.connect(lp);
+      lp.connect(f1);
+      lp.connect(f2);
+      f1.connect(env);
+      f2.connect(f2Gain);
+      f2Gain.connect(env);
+      env.connect(ctx.destination);
+
+      oscMain.start(now);
+      oscSub.start(now);
+      vib.start(now);
+      noise.start(now);
+
+      oscMain.stop(now + d + 0.05);
+      oscSub.stop(now + d + 0.05);
+      vib.stop(now + d + 0.05);
+      noise.stop(now + d + 0.05);
+    }
+
+    function playCurrent() {
+      ensureAudio();
+      const item = meows[currentIndex];
+      labelEl.textContent = `${currentIndex + 1} / ${meows.length} — ${item.name}`;
+      playOneMeow(item, 0);
+      if(item.double) playOneMeow(item, item.secondDelay);
+    }
+
+    prevBtn.addEventListener("click", () => {
+      currentIndex = (currentIndex - 1 + meows.length) % meows.length;
+      playCurrent();
+    });
+
+    nextBtn.addEventListener("click", () => {
+      currentIndex = (currentIndex + 1) % meows.length;
+      playCurrent();
+    });
+
+    labelEl.addEventListener("click", () => {
+      playCurrent();
+    });
+  </script>
+</body>
+</html>

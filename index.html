@@ -10,8 +10,10 @@
 <body>
   <canvas id="snowCanvas"></canvas>
   <div id="snowflakeField" aria-hidden="true"></div>
+  <div id="catState5Back" class="catState5Back" aria-hidden="true"></div>
   <div id="cornerSnowflakeBL" class="cornerSnowflakeBL" aria-hidden="true"></div>
   <div id="cornerSnowflakeBR" class="cornerSnowflakeBR" aria-hidden="true"></div>
+  <div id="catState5Front" class="catState5Front" aria-hidden="true"></div>
 
   <button id="soundToggle" class="soundToggle" type="button" aria-label="Увімкнути або вимкнути звук">🔊</button>
 
@@ -37,11 +39,14 @@
           <svg viewBox="0 0 40 40">
             <circle cx="20" cy="20" r="18" fill="#a81a1a" stroke="#660c0c" stroke-width="1.5"/>
             <circle cx="20" cy="20" r="14.5" fill="#c72626"/>
-            <path d="M20 9 L22.5 15 L29 15 L23.8 19 L25.8 25.5 L20 21.5 L14.2 25.5 L16.2 19 L11 15 L17.5 15 Z" fill="#ffd859"/>
+            <ellipse cx="20" cy="23.6" rx="5.6" ry="4.5" fill="#6e0c0c"/>
+            <ellipse cx="12" cy="18" rx="2" ry="2.7" transform="rotate(-28 12 18)" fill="#6e0c0c"/>
+            <ellipse cx="16.9" cy="13.5" rx="2.1" ry="2.9" transform="rotate(-10 16.9 13.5)" fill="#6e0c0c"/>
+            <ellipse cx="23.1" cy="13.5" rx="2.1" ry="2.9" transform="rotate(10 23.1 13.5)" fill="#6e0c0c"/>
+            <ellipse cx="28" cy="18" rx="2" ry="2.7" transform="rotate(28 28 18)" fill="#6e0c0c"/>
           </svg>
         </div>
       </div>
-      <div class="envCatPeek" id="envCatPeek"></div>
     </div>
   </section>
 
@@ -56,14 +61,18 @@
     <div class="catOnScreen" id="catOnScreen"></div>
   </section>
 
-  <section class="screen" id="inviteScreen">
-    <div class="messageCardAnchor">
+  <section class="screen inviteLayout" id="inviteScreen">
+    <div class="messageCardAnchor inviteAnchor">
       <div class="messageFrame inviteBox">
         <h2 class="inviteTitle">Запрошення</h2>
-        <p class="inviteText">Підемо на святкову виставу у <strong>Львівський органний зал</strong>?</p>
-        <div class="buttonsRow">
-          <button class="btn btnAccept" id="acceptBtn" type="button">Прийняти</button>
-          <button class="btn btnDecline" id="declineBtn" type="button">Відхилити</button>
+        <p class="inviteText" id="inviteText">Підемо на святкову виставу у <strong>Львівський органний зал</strong>?</p>
+      </div>
+      <div class="inviteActions">
+        <div class="acceptSlot">
+          <button class="btnAccept" id="acceptBtn" type="button">Прийняти</button>
+        </div>
+        <div class="declineSlot">
+          <button class="btnDecline" id="declineBtn" type="button">Відхилити</button>
         </div>
       </div>
     </div>

@@ -490,6 +490,8 @@ body {
   height: 165px;
   z-index: 14;
   pointer-events: none;
+  transform-origin: center 50.9%;
+  transform: scale(1.4);
 }
 
 .tearDrop {

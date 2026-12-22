@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Тестер нявів</title>
+  <title>Тестер ричання</title>
   <style>
     * {
       box-sizing: border-box;
@@ -56,50 +56,29 @@
   </style>
 </head>
 <body>
-  <div id="soundLabel" class="label">1 / 32 — М'який класичний мяв</div>
+  <div id="soundLabel" class="label">1 / 10 — Глухий грудний рокіт</div>
   <div class="controls">
     <button id="prevBtn" type="button">Попередній звук</button>
     <button id="nextBtn" type="button">Наступний звук</button>
   </div>
 
   <script>
-    const meows = [
-      { name: "М'який класичний мяв", dur: 0.56, p: [290, 440, 380, 270], f1: [380, 740, 460], f2: [920, 1520, 960], lp: [700, 1700, 950], trill: 0, vibRate: 5.2, vibDepth: 5, air: 0.09, vol: 0.34, wave: "sawtooth" },
-      { name: "Глибокий басовий няв", dur: 0.64, p: [195, 290, 255, 185], f1: [320, 620, 380], f2: [780, 1280, 820], lp: [620, 1300, 760], trill: 0, vibRate: 4.5, vibDepth: 4, air: 0.11, vol: 0.38, wave: "sawtooth" },
-      { name: "Сонний ледачий м'яу", dur: 0.85, p: [265, 345, 300, 210], f1: [340, 610, 390], f2: [850, 1260, 780], lp: [560, 1200, 650], trill: 0, vibRate: 3.8, vibDepth: 5, air: 0.14, vol: 0.32, wave: "triangle" },
-      { name: "Коротке привітне ня", dur: 0.24, p: [330, 505, 480, 420], f1: [420, 820, 680], f2: [1050, 1780, 1450], lp: [900, 2100, 1500], trill: 0, vibRate: 6, vibDepth: 3, air: 0.08, vol: 0.30, wave: "triangle" },
-      { name: "Питаючий м-яу?", dur: 0.46, p: [285, 360, 470, 535], f1: [380, 690, 840], f2: [900, 1460, 1800], lp: [700, 1850, 2000], trill: 0, vibRate: 5.5, vibDepth: 4, air: 0.08, vol: 0.32, wave: "sawtooth" },
-      { name: "Лагідний мрр-яу", dur: 0.62, p: [270, 430, 390, 295], f1: [360, 700, 480], f2: [860, 1480, 980], lp: [640, 1550, 920], trill: 26, vibRate: 5, vibDepth: 4, air: 0.12, vol: 0.36, wave: "sawtooth" },
-      { name: "Трель-вітання прр-ня", dur: 0.48, p: [295, 410, 520, 460], f1: [380, 760, 620], f2: [960, 1720, 1340], lp: [760, 1900, 1400], trill: 28, vibRate: 6, vibDepth: 5, air: 0.10, vol: 0.34, wave: "sawtooth" },
-      { name: "Ніжний муркітливий мр-мяв", dur: 0.58, p: [240, 350, 325, 245], f1: [340, 640, 440], f2: [820, 1320, 900], lp: [600, 1350, 820], trill: 24, vibRate: 4.2, vibDepth: 3, air: 0.13, vol: 0.36, wave: "sawtooth" },
-      { name: "Радісний мя-а-ав", dur: 0.54, p: [330, 540, 485, 395], f1: [440, 860, 620], f2: [1100, 1880, 1300], lp: [860, 2200, 1350], trill: 0, vibRate: 5.8, vibDepth: 6, air: 0.08, vol: 0.32, wave: "sawtooth" },
-      { name: "Повільний протяжний м-я-а-у", dur: 0.96, p: [275, 435, 370, 240], f1: [350, 780, 420], f2: [880, 1620, 860], lp: [620, 1750, 820], trill: 0, vibRate: 4.8, vibDepth: 7, air: 0.10, vol: 0.34, wave: "sawtooth" },
-      { name: "Хриплуватий ранковий мех-ав", dur: 0.52, p: [220, 320, 275, 190], f1: [340, 680, 410], f2: [820, 1400, 840], lp: [650, 1500, 800], trill: 18, vibRate: 9, vibDepth: 8, air: 0.24, vol: 0.36, wave: "sawtooth" },
-      { name: "Вимогливий чіткий мяу", dur: 0.42, p: [340, 520, 460, 310], f1: [460, 880, 560], f2: [1120, 1920, 1180], lp: [900, 2300, 1200], trill: 0, vibRate: 6.2, vibDepth: 5, air: 0.09, vol: 0.38, wave: "sawtooth" },
-      { name: "Короткий діловий мяв", dur: 0.26, p: [285, 410, 370, 260], f1: [390, 730, 480], f2: [940, 1550, 980], lp: [760, 1750, 960], trill: 0, vibRate: 5, vibDepth: 3, air: 0.08, vol: 0.32, wave: "sawtooth" },
-      { name: "Незадоволений низький меу", dur: 0.32, p: [260, 250, 215, 175], f1: [400, 480, 340], f2: [950, 1080, 720], lp: [780, 1050, 640], trill: 0, vibRate: 8, vibDepth: 7, air: 0.14, vol: 0.36, wave: "sawtooth" },
-      { name: "Буркітливий мр-р-ау", dur: 0.56, p: [210, 285, 240, 180], f1: [320, 590, 370], f2: [760, 1200, 760], lp: [580, 1250, 680], trill: 23, vibRate: 7, vibDepth: 6, air: 0.18, vol: 0.38, wave: "sawtooth" },
-      { name: "Жалісний мі-і-у", dur: 0.88, p: [350, 455, 310, 200], f1: [420, 740, 380], f2: [1080, 1620, 820], lp: [780, 1700, 720], trill: 0, vibRate: 6.4, vibDepth: 11, air: 0.13, vol: 0.34, wave: "triangle" },
-      { name: "Тихий прохальний міу?", dur: 0.44, p: [320, 420, 465, 490], f1: [400, 690, 780], f2: [1040, 1600, 1720], lp: [760, 1680, 1780], trill: 0, vibRate: 5.5, vibDepth: 4, air: 0.14, vol: 0.25, wave: "triangle" },
-      { name: "Ображений уривчастий мня", dur: 0.28, p: [315, 425, 320, 215], f1: [420, 760, 430], f2: [1060, 1650, 880], lp: [820, 1850, 820], trill: 0, vibRate: 8.5, vibDepth: 8, air: 0.12, vol: 0.34, wave: "sawtooth" },
-      { name: "Драматичний м-я-а-а-у", dur: 1.08, p: [280, 490, 395, 220], f1: [360, 820, 410], f2: [880, 1760, 820], lp: [620, 2000, 760], trill: 0, vibRate: 5.6, vibDepth: 12, air: 0.11, vol: 0.36, wave: "sawtooth" },
-      { name: "Подвійний няв ня-ня", double: true, secondDelay: 0.26, dur: 0.21, p: [310, 460, 420, 310], f1: [410, 790, 560], f2: [1020, 1700, 1200], lp: [820, 1950, 1250], trill: 0, vibRate: 5.5, vibDepth: 3, air: 0.08, vol: 0.30, wave: "sawtooth" },
-      { name: "Короткий чирп-вітання", dur: 0.22, p: [310, 560, 620, 510], f1: [420, 840, 720], f2: [1040, 1850, 1520], lp: [840, 2050, 1500], trill: 30, vibRate: 6.5, vibDepth: 4, air: 0.10, vol: 0.30, wave: "triangle" },
-      { name: "Повітряний шепотливий ха-мяв", dur: 0.48, p: [265, 385, 345, 250], f1: [360, 680, 460], f2: [880, 1420, 920], lp: [700, 1500, 880], trill: 0, vibRate: 4.8, vibDepth: 4, air: 0.30, vol: 0.30, wave: "triangle" },
-      { name: "Оксамитовий баритон м-а-о-у", dur: 0.68, p: [220, 325, 295, 205], f1: [320, 640, 380], f2: [720, 1180, 740], lp: [580, 1300, 720], trill: 0, vibRate: 4.6, vibDepth: 5, air: 0.10, vol: 0.38, wave: "sawtooth" },
-      { name: "Грайливий стрибучий мі-яу", dur: 0.38, p: [325, 480, 360, 510], f1: [420, 820, 760], f2: [1040, 1800, 1650], lp: [800, 2000, 1700], trill: 0, vibRate: 5.8, vibDepth: 5, air: 0.08, vol: 0.31, wave: "triangle" },
-      { name: "Сердитий короткий рряу", dur: 0.30, p: [250, 360, 270, 195], f1: [380, 720, 420], f2: [880, 1480, 860], lp: [720, 1600, 820], trill: 22, vibRate: 12, vibDepth: 11, air: 0.22, vol: 0.38, wave: "sawtooth" },
-      { name: "Попереджувальний мрр-вау", dur: 0.62, p: [200, 295, 250, 165], f1: [300, 560, 350], f2: [700, 1140, 700], lp: [520, 1180, 620], trill: 20, vibRate: 6.5, vibDepth: 8, air: 0.18, vol: 0.38, wave: "sawtooth" },
-      { name: "Плаксивий тремтячий мі-у-у", dur: 0.80, p: [330, 420, 350, 240], f1: [400, 700, 420], f2: [1020, 1540, 860], lp: [740, 1600, 760], trill: 0, vibRate: 7.4, vibDepth: 14, air: 0.12, vol: 0.32, wave: "triangle" },
-      { name: "Втомлене зітхання-мяв", dur: 0.72, p: [255, 290, 235, 175], f1: [360, 540, 350], f2: [820, 1120, 720], lp: [620, 1080, 620], trill: 0, vibRate: 3.5, vibDepth: 4, air: 0.26, vol: 0.30, wave: "triangle" },
-      { name: "М'яке кошенятко", dur: 0.40, p: [420, 610, 550, 430], f1: [520, 960, 680], f2: [1280, 2100, 1480], lp: [940, 2350, 1450], trill: 0, vibRate: 6.2, vibDepth: 5, air: 0.10, vol: 0.24, wave: "triangle" },
-      { name: "Резонансний м-о-я-о", dur: 0.64, p: [260, 385, 340, 250], f1: [350, 620, 450], f2: [780, 1280, 820], lp: [600, 1380, 800], trill: 0, vibRate: 4.8, vibDepth: 6, air: 0.08, vol: 0.36, wave: "sawtooth" },
-      { name: "Трискладовий мрр-мі-яу", double: true, secondDelay: 0.20, dur: 0.38, p: [265, 440, 395, 300], f1: [370, 760, 520], f2: [890, 1620, 1080], lp: [680, 1750, 1050], trill: 26, vibRate: 5.5, vibDepth: 4, air: 0.11, vol: 0.33, wave: "sawtooth" },
-      { name: "Фінальний тихий ня-у", dur: 0.54, p: [285, 405, 355, 255], f1: [360, 680, 430], f2: [900, 1450, 860], lp: [680, 1520, 840], trill: 0, vibRate: 4.4, vibDepth: 4, air: 0.13, vol: 0.26, wave: "triangle" }
+    const growls = [
+      { name: "Глухий грудний рокіт", dur: 1.45, p: [56, 52, 48], subMix: 0.45, flutterRate: 22, drift: 2.2, depth: 0.72, freqVib: 2.5, noiseFreq: 260, noiseMix: 0.16, drive: 1.35, fChest: 155, fMouth: [360, 340, 310], cutoff: 680, vol: 0.42 },
+      { name: "Класичний напружений гррр", dur: 1.25, p: [74, 70, 64], subMix: 0.30, flutterRate: 26, drift: 2.8, depth: 0.78, freqVib: 3.0, noiseFreq: 320, noiseMix: 0.18, drive: 1.55, fChest: 185, fMouth: [420, 400, 360], cutoff: 880, vol: 0.38 },
+      { name: "Повільний розкотистий р-р-р", dur: 1.50, p: [64, 60, 55], subMix: 0.38, flutterRate: 18, drift: 2.4, depth: 0.86, freqVib: 3.5, noiseFreq: 290, noiseMix: 0.16, drive: 1.45, fChest: 170, fMouth: [390, 370, 330], cutoff: 760, vol: 0.40 },
+      { name: "Коротке попередження", dur: 0.50, p: [86, 78, 58], subMix: 0.25, flutterRate: 28, drift: 3.0, depth: 0.75, freqVib: 3.2, noiseFreq: 360, noiseMix: 0.20, drive: 1.60, fChest: 205, fMouth: [490, 450, 370], cutoff: 920, attack: 0.05, vol: 0.38 },
+      { name: "Наростаюче бурчання", dur: 1.55, p: [58, 70, 82], subMix: 0.32, flutterRate: 24, drift: 2.6, depth: 0.76, freqVib: 3.2, noiseFreq: 330, noiseMix: 0.18, drive: 1.55, fChest: 175, fMouth: [350, 460, 560], cutoff: 940, rampUp: true, vol: 0.38 },
+      { name: "Хрипке воркотіння", dur: 1.20, p: [68, 65, 60], subMix: 0.28, flutterRate: 25, drift: 3.2, depth: 0.68, freqVib: 2.8, noiseFreq: 380, noiseMix: 0.28, drive: 1.75, fChest: 180, fMouth: [440, 410, 370], cutoff: 860, vol: 0.38 },
+      { name: "Хвильове грр-мрр-грр", dur: 1.80, p: [66, 76, 62], subMix: 0.36, flutterRate: 24, drift: 2.4, depth: 0.72, freqVib: 2.6, noiseFreq: 290, noiseMix: 0.15, drive: 1.40, fChest: 175, fMouth: [380, 480, 360], cutoff: 820, wave: true, vol: 0.40 },
+      { name: "Воркітлива скарга грр-уу", dur: 0.95, p: [76, 112, 68], subMix: 0.20, flutterRate: 26, drift: 2.5, depth: 0.62, freqVib: 4.0, noiseFreq: 340, noiseMix: 0.14, drive: 1.35, fChest: 195, fMouth: [380, 580, 400], cutoff: 960, vol: 0.36 },
+      { name: "Подвійне сердите гр-гр", double: true, secondDelay: 0.44, dur: 0.36, p: [78, 70, 58], subMix: 0.28, flutterRate: 27, drift: 2.8, depth: 0.76, freqVib: 3.0, noiseFreq: 340, noiseMix: 0.18, drive: 1.50, fChest: 190, fMouth: [450, 420, 370], cutoff: 880, attack: 0.04, vol: 0.38 },
+      { name: "Теплий басовий гул", dur: 1.60, p: [48, 46, 42], subMix: 0.65, flutterRate: 20, drift: 2.0, depth: 0.68, freqVib: 2.0, noiseFreq: 220, noiseMix: 0.14, drive: 1.25, fChest: 135, fMouth: [320, 300, 280], cutoff: 620, vol: 0.44 }
     ];
 
     let ctx = null;
-    let noiseBuffer = null;
+    let brownNoiseBuffer = null;
+    let glottalWave = null;
     let currentIndex = 0;
 
     const labelEl = document.getElementById("soundLabel");
@@ -110,131 +89,185 @@
       if(!ctx) {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         ctx = new AudioCtx();
-        const len = ctx.sampleRate * 1.5;
-        noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
-        const data = noiseBuffer.getChannelData(0);
-        for(let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        const len = ctx.sampleRate * 2;
+        brownNoiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = brownNoiseBuffer.getChannelData(0);
+        let lastOut = 0;
+        for(let i = 0; i < len; i++) {
+          const w = Math.random() * 2 - 1;
+          lastOut = (lastOut + 0.03 * w) / 1.03;
+          data[i] = lastOut * 2.5;
+        }
+
+        const harmonics = 14;
+        const real = new Float32Array(harmonics + 1);
+        const imag = new Float32Array(harmonics + 1);
+        for(let k = 1; k <= harmonics; k++) imag[k] = Math.pow(1 / k, 1.15);
+        glottalWave = ctx.createPeriodicWave(real, imag);
       }
       if(ctx.state === "suspended") ctx.resume();
     }
 
-    function playOneMeow(cfg, startOffset) {
+    function makeWarmCurve(drive) {
+      const samples = 512;
+      const curve = new Float32Array(samples);
+      const norm = Math.tanh(drive);
+      for(let i = 0; i < samples; i++) {
+        const x = (i * 2) / samples - 1;
+        curve[i] = Math.tanh(x * drive) / norm;
+      }
+      return curve;
+    }
+
+    function playOneGrowl(cfg, startOffset) {
       const now = ctx.currentTime + startOffset;
       const d = cfg.dur;
 
-      const oscMain = ctx.createOscillator();
-      oscMain.type = cfg.wave;
-      const oscSub = ctx.createOscillator();
-      oscSub.type = "triangle";
+      const osc = ctx.createOscillator();
+      osc.setPeriodicWave(glottalWave);
+      osc.frequency.setValueAtTime(cfg.p[0], now);
+      osc.frequency.exponentialRampToValueAtTime(cfg.p[1], now + d * 0.45);
+      osc.frequency.exponentialRampToValueAtTime(cfg.p[2], now + d);
 
+      const subOsc = ctx.createOscillator();
+      subOsc.type = "triangle";
+      subOsc.frequency.setValueAtTime(cfg.p[0] * 0.5, now);
+      subOsc.frequency.exponentialRampToValueAtTime(cfg.p[1] * 0.5, now + d * 0.45);
+      subOsc.frequency.exponentialRampToValueAtTime(cfg.p[2] * 0.5, now + d);
+
+      const oscGain = ctx.createGain();
+      oscGain.gain.value = 0.72;
       const subGain = ctx.createGain();
-      subGain.gain.value = 0.55;
+      subGain.gain.value = cfg.subMix;
 
-      const vib = ctx.createOscillator();
-      const vibGain = ctx.createGain();
-      vib.frequency.value = cfg.vibRate;
-      vibGain.gain.value = cfg.vibDepth;
-      vib.connect(vibGain);
-      vibGain.connect(oscMain.frequency);
-      vibGain.connect(oscSub.frequency);
+      const flutterLfo = ctx.createOscillator();
+      flutterLfo.type = "triangle";
+      flutterLfo.frequency.value = cfg.flutterRate;
 
-      [oscMain, oscSub].forEach(o => {
-        o.frequency.setValueAtTime(cfg.p[0], now);
-        o.frequency.exponentialRampToValueAtTime(cfg.p[1], now + d * 0.24);
-        o.frequency.exponentialRampToValueAtTime(cfg.p[2], now + d * 0.62);
-        o.frequency.exponentialRampToValueAtTime(cfg.p[3], now + d);
-      });
+      // Повільне коливання ритму вібрації замість різкого джиттера
+      const driftSrc = ctx.createBufferSource();
+      driftSrc.buffer = brownNoiseBuffer;
+      driftSrc.loop = true;
+      const driftLp = ctx.createBiquadFilter();
+      driftLp.type = "lowpass";
+      driftLp.frequency.value = 4;
+      const driftGain = ctx.createGain();
+      driftGain.gain.value = cfg.drift;
+      driftSrc.connect(driftLp);
+      driftLp.connect(driftGain);
+      driftGain.connect(flutterLfo.frequency);
 
-      const voiceBus = ctx.createGain();
-      voiceBus.gain.value = 1;
+      const pitchVibGain = ctx.createGain();
+      pitchVibGain.gain.value = cfg.freqVib;
+      flutterLfo.connect(pitchVibGain);
+      pitchVibGain.connect(osc.frequency);
 
-      if(cfg.trill > 0) {
-        const trillOsc = ctx.createOscillator();
-        trillOsc.frequency.value = cfg.trill;
-        const trillGain = ctx.createGain();
-        trillGain.gain.setValueAtTime(0.45, now);
-        trillGain.gain.linearRampToValueAtTime(0.02, now + d * 0.45);
-        trillOsc.connect(trillGain);
-        trillGain.connect(voiceBus.gain);
-        trillOsc.start(now);
-        trillOsc.stop(now + d + 0.05);
-      }
+      const ampModNode = ctx.createGain();
+      ampModNode.gain.value = 1 - cfg.depth * 0.5;
+      const ampDepth = ctx.createGain();
+      ampDepth.gain.value = cfg.depth * 0.5;
+      flutterLfo.connect(ampDepth);
+      ampDepth.connect(ampModNode.gain);
 
-      const noise = ctx.createBufferSource();
-      noise.buffer = noiseBuffer;
-      const airGain = ctx.createGain();
-      airGain.gain.value = cfg.air;
+      const throatNoise = ctx.createBufferSource();
+      throatNoise.buffer = brownNoiseBuffer;
+      throatNoise.loop = true;
+      const throatBp = ctx.createBiquadFilter();
+      throatBp.type = "bandpass";
+      throatBp.frequency.value = cfg.noiseFreq;
+      throatBp.Q.value = 1.0;
+      const throatNoiseGain = ctx.createGain();
+      throatNoiseGain.gain.value = cfg.noiseMix;
+
+      const shaper = ctx.createWaveShaper();
+      shaper.curve = makeWarmCurve(cfg.drive);
+
+      const hp = ctx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.value = 45;
+
+      const fChest = ctx.createBiquadFilter();
+      fChest.type = "peaking";
+      fChest.frequency.value = cfg.fChest;
+      fChest.Q.value = 1.2;
+      fChest.gain.value = 6;
+
+      const fMouth = ctx.createBiquadFilter();
+      fMouth.type = "peaking";
+      fMouth.Q.value = 2.0;
+      fMouth.gain.value = 7;
+      fMouth.frequency.setValueAtTime(cfg.fMouth[0], now);
+      fMouth.frequency.exponentialRampToValueAtTime(cfg.fMouth[1], now + d * 0.45);
+      fMouth.frequency.exponentialRampToValueAtTime(cfg.fMouth[2], now + d);
 
       const lp = ctx.createBiquadFilter();
       lp.type = "lowpass";
-      lp.Q.value = 0.9;
-      lp.frequency.setValueAtTime(cfg.lp[0], now);
-      lp.frequency.exponentialRampToValueAtTime(cfg.lp[1], now + d * 0.28);
-      lp.frequency.exponentialRampToValueAtTime(cfg.lp[2], now + d);
-
-      const f1 = ctx.createBiquadFilter();
-      f1.type = "bandpass";
-      f1.Q.value = 3.2;
-      f1.frequency.setValueAtTime(cfg.f1[0], now);
-      f1.frequency.exponentialRampToValueAtTime(cfg.f1[1], now + d * 0.28);
-      f1.frequency.exponentialRampToValueAtTime(cfg.f1[2], now + d);
-
-      const f2 = ctx.createBiquadFilter();
-      f2.type = "bandpass";
-      f2.Q.value = 4.2;
-      f2.frequency.setValueAtTime(cfg.f2[0], now);
-      f2.frequency.exponentialRampToValueAtTime(cfg.f2[1], now + d * 0.28);
-      f2.frequency.exponentialRampToValueAtTime(cfg.f2[2], now + d);
-
-      const f2Gain = ctx.createGain();
-      f2Gain.gain.value = 0.5;
+      lp.frequency.value = cfg.cutoff;
+      lp.Q.value = 0.8;
 
       const env = ctx.createGain();
       env.gain.setValueAtTime(0.0001, now);
-      env.gain.exponentialRampToValueAtTime(cfg.vol, now + Math.min(0.06, d * 0.2));
-      env.gain.exponentialRampToValueAtTime(cfg.vol * 0.78, now + d * 0.62);
-      env.gain.exponentialRampToValueAtTime(0.0001, now + d);
+      if(cfg.wave) {
+        env.gain.linearRampToValueAtTime(cfg.vol, now + d * 0.22);
+        env.gain.linearRampToValueAtTime(cfg.vol * 0.28, now + d * 0.48);
+        env.gain.linearRampToValueAtTime(cfg.vol * 0.92, now + d * 0.74);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + d);
+      } else if(cfg.rampUp) {
+        env.gain.linearRampToValueAtTime(cfg.vol * 0.28, now + d * 0.14);
+        env.gain.linearRampToValueAtTime(cfg.vol, now + d * 0.78);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + d);
+      } else {
+        const atk = Math.min(cfg.attack || 0.1, d * 0.3);
+        env.gain.linearRampToValueAtTime(cfg.vol, now + atk);
+        env.gain.linearRampToValueAtTime(cfg.vol * 0.85, now + d * 0.72);
+        env.gain.exponentialRampToValueAtTime(0.0001, now + d);
+      }
 
-      oscMain.connect(voiceBus);
-      oscSub.connect(subGain);
-      subGain.connect(voiceBus);
-      noise.connect(airGain);
-      airGain.connect(voiceBus);
+      osc.connect(oscGain);
+      subOsc.connect(subGain);
+      throatNoise.connect(throatBp);
+      throatBp.connect(throatNoiseGain);
 
-      voiceBus.connect(lp);
-      lp.connect(f1);
-      lp.connect(f2);
-      f1.connect(env);
-      f2.connect(f2Gain);
-      f2Gain.connect(env);
+      oscGain.connect(ampModNode);
+      subGain.connect(ampModNode);
+      throatNoiseGain.connect(ampModNode);
+
+      ampModNode.connect(shaper);
+      shaper.connect(hp);
+      hp.connect(fChest);
+      fChest.connect(fMouth);
+      fMouth.connect(lp);
+      lp.connect(env);
       env.connect(ctx.destination);
 
-      oscMain.start(now);
-      oscSub.start(now);
-      vib.start(now);
-      noise.start(now);
+      osc.start(now);
+      subOsc.start(now);
+      flutterLfo.start(now);
+      driftSrc.start(now);
+      throatNoise.start(now);
 
-      oscMain.stop(now + d + 0.05);
-      oscSub.stop(now + d + 0.05);
-      vib.stop(now + d + 0.05);
-      noise.stop(now + d + 0.05);
+      osc.stop(now + d + 0.08);
+      subOsc.stop(now + d + 0.08);
+      flutterLfo.stop(now + d + 0.08);
+      driftSrc.stop(now + d + 0.08);
+      throatNoise.stop(now + d + 0.08);
     }
 
     function playCurrent() {
       ensureAudio();
-      const item = meows[currentIndex];
-      labelEl.textContent = `${currentIndex + 1} / ${meows.length} — ${item.name}`;
-      playOneMeow(item, 0);
-      if(item.double) playOneMeow(item, item.secondDelay);
+      const item = growls[currentIndex];
+      labelEl.textContent = `${currentIndex + 1} / ${growls.length} — ${item.name}`;
+      playOneGrowl(item, 0);
+      if(item.double) playOneGrowl(item, item.secondDelay);
     }
 
     prevBtn.addEventListener("click", () => {
-      currentIndex = (currentIndex - 1 + meows.length) % meows.length;
+      currentIndex = (currentIndex - 1 + growls.length) % growls.length;
       playCurrent();
     });
 
     nextBtn.addEventListener("click", () => {
-      currentIndex = (currentIndex + 1) % meows.length;
+      currentIndex = (currentIndex + 1) % growls.length;
       playCurrent();
     });
 

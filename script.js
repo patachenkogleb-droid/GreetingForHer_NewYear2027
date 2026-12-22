@@ -1,14 +1,14 @@
 const targetDate = new Date("2027-01-01T00:00:00+02:00").getTime();
 
 // Висота передніх лапок на анімації 2 (менше число піднімає лапки вище)
-const sittingFrontPawTopY = 160;
+const sittingFrontPawTopY = 170;
 const sittingFrontPawCurveY = sittingFrontPawTopY - 22;
 
 // Налаштування анімації 3 (біг)
-const runCatScale = 1.2; // масштаб усього кота (1 = базовий розмір)
+const runCatScale = 1.2; // масштаб усього кота (1 означає базовий розмір)
 const runHeadScale = 0.8; // масштаб голови відносно тіла (менше число зменшує голову)
-const runCatSpeedPxPerSec = 210; // швидкість руху всього кота в пікселях за секунду
-const runLegsDuration = "0.26s"; // тривалість одного маху лапок (менше число означає швидше)
+const runCatSpeedPxPerSec = 400; // швидкість руху всього кота в пікселях за секунду
+const runLegsDuration = "0.35s"; // тривалість одного маху лапок (менше число означає швидше)
 
 const greetingSteps = [
   { text: "Привіт! З Новим 2027 роком!", state: 1 },
@@ -468,14 +468,14 @@ function getCatSvg(state) {
           <path d="M174 32 Q178 46 174 58" stroke="${furDark}" stroke-width="6.5" stroke-linecap="round" fill="none"/>
           <ellipse cx="144" cy="77" rx="44" ry="12" fill="${white}" stroke="${outline}" stroke-width="1.6"/>
         </g>
-        <ellipse cx="170" cy="83" rx="15" ry="9.5" fill="${white}" stroke="${outline}" stroke-width="2.2"/>
-        <path d="M165 80 L165 89 M174 80 L174 89" stroke="${outline}" stroke-width="1.4" stroke-linecap="round"/>
-        <ellipse cx="196" cy="81" rx="16" ry="10" fill="${white}" stroke="${outline}" stroke-width="2.4"/>
-        <path d="M190 78 L190 87 M199 78 L199 87" stroke="${outline}" stroke-width="1.4" stroke-linecap="round"/>
-        <ellipse cx="84" cy="81" rx="13" ry="10" fill="${white}" stroke="${outline}" stroke-width="2.3"/>
-        <path d="M80 79 L80 88 M88 79 L88 88" stroke="${outline}" stroke-width="1.4" stroke-linecap="round"/>
-        <ellipse cx="110" cy="84" rx="14" ry="10.5" fill="${white}" stroke="${outline}" stroke-width="2.3"/>
-        <path d="M106 82 L106 92 M114 82 L114 92" stroke="${outline}" stroke-width="1.4" stroke-linecap="round"/>
+        <ellipse cx="78" cy="84" rx="13" ry="10" fill="${white}" stroke="${outline}" stroke-width="2.3"/>
+        <path d="M74 81 L74 91 M82 81 L82 91" stroke="${outline}" stroke-width="1.4" stroke-linecap="round"/>
+        <ellipse cx="104" cy="84" rx="13" ry="10" fill="${white}" stroke="${outline}" stroke-width="2.3"/>
+        <path d="M100 81 L100 91 M108 81 L108 91" stroke="${outline}" stroke-width="1.4" stroke-linecap="round"/>
+        <ellipse cx="170" cy="84" rx="13" ry="10" fill="${white}" stroke="${outline}" stroke-width="2.3"/>
+        <path d="M166 81 L166 91 M174 81 L174 91" stroke="${outline}" stroke-width="1.4" stroke-linecap="round"/>
+        <ellipse cx="196" cy="84" rx="13" ry="10" fill="${white}" stroke="${outline}" stroke-width="2.3"/>
+        <path d="M192 81 L192 91 M200 81 L200 91" stroke="${outline}" stroke-width="1.4" stroke-linecap="round"/>
         <path d="M56 38 Q48 14 58 12 Q67 11 76 30 Z" fill="${furOrange}" stroke="${outline}" stroke-width="2.4" stroke-linejoin="round"/>
         <path d="M59 34 Q54 19 60 17 Q65 17 72 30 Z" fill="${earPink}" stroke="${outline}" stroke-width="1.4"/>
         <path d="M100 38 Q110 14 100 12 Q91 11 82 30 Z" fill="${furOrange}" stroke="${outline}" stroke-width="2.4" stroke-linejoin="round"/>
@@ -534,6 +534,9 @@ const soundEngine = {
   purrStopFn: null,
   growlStopFn: null,
   noiseBuffer: null,
+  activeGrowlStopFn: null,
+  brownNoiseBuffer: null,
+  glottalWave: null,
 
   ensureStarted() {
     if(!this.ctx) {
@@ -545,6 +548,20 @@ const soundEngine = {
       this.masterGain.connect(this.ctx.destination);
       const len = this.ctx.sampleRate * 2;
       this.noiseBuffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      this.brownNoiseBuffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const brownData = this.brownNoiseBuffer.getChannelData(0);
+      let brownLast = 0;
+      for(let i = 0; i < len; i++) {
+        const w = Math.random() * 2 - 1;
+        brownLast = (brownLast + 0.03 * w) / 1.03;
+        brownData[i] = brownLast * 2.5;
+      }
+
+      const harmonics = 14;
+      const real = new Float32Array(harmonics + 1);
+      const imag = new Float32Array(harmonics + 1);
+      for(let k = 1; k <= harmonics; k++) imag[k] = Math.pow(1 / k, 1.15);
+      this.glottalWave = this.ctx.createPeriodicWave(real, imag);
       const data = this.noiseBuffer.getChannelData(0);
       let lastOut = 0;
       for(let i = 0; i < len; i++) {
@@ -630,68 +647,87 @@ const soundEngine = {
     this.musicTimer = setInterval(playStep, 480);
   },
 
-  playMeow(style = "normal") {
+  playMeow(style = "warm") {
     if(!this.ensureStarted() || this.muted) return;
     const profiles = {
-      normal: { dur: 0.56, p: [420, 760, 620, 410], f1: [520, 880, 640], f2: [1200, 1950, 1100], vol: 0.24, vib: 10 },
-      happy: { dur: 0.44, p: [480, 880, 780, 690], f1: [600, 960, 800], f2: [1400, 2200, 1650], vol: 0.22, vib: 8 },
-      curious: { dur: 0.48, p: [420, 640, 790, 860], f1: [540, 820, 900], f2: [1200, 1850, 2100], vol: 0.22, vib: 7 },
-      annoyed: { dur: 0.28, p: [520, 490, 420, 320], f1: [620, 560, 440], f2: [1350, 1150, 880], vol: 0.25, vib: 18 },
-      sad: { dur: 0.88, p: [620, 760, 530, 310], f1: [680, 860, 480], f2: [1500, 1950, 920], vol: 0.25, vib: 22 }
+      warm: { dur: 0.62, p: [360, 620, 540, 380], f1: [480, 780, 560], f2: [1100, 1750, 1050], vol: 0.24, vibRate: 4.8, vibDepth: 8, sawMix: 0.25, trill: 0 },
+      curious: { dur: 0.50, p: [380, 520, 820, 940], f1: [500, 760, 980], f2: [1150, 1700, 2250], vol: 0.22, vibRate: 5.2, vibDepth: 6, sawMix: 0.32, trill: 0 },
+      lazy: { dur: 0.94, p: [390, 580, 490, 310], f1: [490, 760, 510], f2: [1080, 1680, 980], vol: 0.23, vibRate: 4.4, vibDepth: 9, sawMix: 0.28, trill: 0 },
+      casual: { dur: 0.28, p: [410, 610, 560, 420], f1: [520, 790, 610], f2: [1180, 1780, 1200], vol: 0.23, vibRate: 5.0, vibDepth: 5, sawMix: 0.34, trill: 0 },
+      annoyed: { dur: 0.44, p: [360, 390, 340, 260], f1: [490, 560, 430], f2: [1100, 1280, 880], vol: 0.26, vibRate: 7.2, vibDepth: 14, sawMix: 0.58, trill: 0 },
+      tremble: { dur: 0.66, p: [560, 690, 550, 380], f1: [640, 820, 540], f2: [1460, 1880, 1080], vol: 0.22, vibRate: 8.2, vibDepth: 24, sawMix: 0.30, trill: 0 },
+      chirp: { dur: 0.22, p: [450, 780, 860, 760], f1: [560, 940, 880], f2: [1300, 2160, 1920], vol: 0.21, vibRate: 6.0, vibDepth: 5, sawMix: 0.24, trill: 28 },
+      sad: { dur: 0.88, p: [620, 760, 530, 310], f1: [680, 860, 480], f2: [1500, 1950, 920], vol: 0.25, vibRate: 6.8, vibDepth: 22, sawMix: 0.35, trill: 0 }
     };
-    const cfg = profiles[style] || profiles.normal;
+    const cfg = profiles[style] || profiles.warm;
     const now = this.ctx.currentTime;
+    const d = cfg.dur;
 
     const oscA = this.ctx.createOscillator();
     oscA.type = "triangle";
     const oscB = this.ctx.createOscillator();
     oscB.type = "sawtooth";
     const mixB = this.ctx.createGain();
-    mixB.gain.value = style === "annoyed" ? 0.55 : 0.35;
+    mixB.gain.value = cfg.sawMix;
 
     const vib = this.ctx.createOscillator();
     const vibGain = this.ctx.createGain();
-    vib.frequency.value = style === "sad" ? 6.8 : 5.4;
-    vibGain.gain.value = cfg.vib;
+    vib.frequency.value = cfg.vibRate;
+    vibGain.gain.value = cfg.vibDepth;
     vib.connect(vibGain);
     vibGain.connect(oscA.frequency);
     vibGain.connect(oscB.frequency);
 
     [oscA, oscB].forEach(o => {
       o.frequency.setValueAtTime(cfg.p[0], now);
-      o.frequency.exponentialRampToValueAtTime(cfg.p[1], now + cfg.dur * 0.24);
-      o.frequency.exponentialRampToValueAtTime(cfg.p[2], now + cfg.dur * 0.65);
-      o.frequency.exponentialRampToValueAtTime(cfg.p[3], now + cfg.dur);
+      o.frequency.exponentialRampToValueAtTime(cfg.p[1], now + d * 0.24);
+      o.frequency.exponentialRampToValueAtTime(cfg.p[2], now + d * 0.65);
+      o.frequency.exponentialRampToValueAtTime(cfg.p[3], now + d);
     });
+
+    const trillBus = this.ctx.createGain();
+    trillBus.gain.value = 1;
+
+    if(cfg.trill > 0) {
+      const trillOsc = this.ctx.createOscillator();
+      trillOsc.frequency.value = cfg.trill;
+      const trillDepth = this.ctx.createGain();
+      trillDepth.gain.setValueAtTime(0.28, now);
+      trillDepth.gain.linearRampToValueAtTime(0.0001, now + d * 0.45);
+      trillOsc.connect(trillDepth);
+      trillDepth.connect(trillBus.gain);
+      trillOsc.start(now);
+      trillOsc.stop(now + d + 0.04);
+    }
 
     const f1 = this.ctx.createBiquadFilter();
     f1.type = "bandpass";
     f1.Q.value = 3.8;
     f1.frequency.setValueAtTime(cfg.f1[0], now);
-    f1.frequency.exponentialRampToValueAtTime(cfg.f1[1], now + cfg.dur * 0.3);
-    f1.frequency.exponentialRampToValueAtTime(cfg.f1[2], now + cfg.dur);
+    f1.frequency.exponentialRampToValueAtTime(cfg.f1[1], now + d * 0.3);
+    f1.frequency.exponentialRampToValueAtTime(cfg.f1[2], now + d);
 
     const f2 = this.ctx.createBiquadFilter();
     f2.type = "bandpass";
     f2.Q.value = 5.2;
     f2.frequency.setValueAtTime(cfg.f2[0], now);
-    f2.frequency.exponentialRampToValueAtTime(cfg.f2[1], now + cfg.dur * 0.3);
-    f2.frequency.exponentialRampToValueAtTime(cfg.f2[2], now + cfg.dur);
+    f2.frequency.exponentialRampToValueAtTime(cfg.f2[1], now + d * 0.3);
+    f2.frequency.exponentialRampToValueAtTime(cfg.f2[2], now + d);
 
     const f2Gain = this.ctx.createGain();
     f2Gain.gain.value = 0.55;
 
     const env = this.ctx.createGain();
     env.gain.setValueAtTime(0.0001, now);
-    env.gain.exponentialRampToValueAtTime(cfg.vol, now + 0.055);
-    env.gain.exponentialRampToValueAtTime(cfg.vol * 0.72, now + cfg.dur * 0.65);
-    env.gain.exponentialRampToValueAtTime(0.0001, now + cfg.dur);
+    env.gain.exponentialRampToValueAtTime(cfg.vol, now + Math.min(0.055, d * 0.22));
+    env.gain.exponentialRampToValueAtTime(cfg.vol * 0.72, now + d * 0.65);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + d);
 
-    oscA.connect(f1);
-    oscA.connect(f2);
+    oscA.connect(trillBus);
     oscB.connect(mixB);
-    mixB.connect(f1);
-    mixB.connect(f2);
+    mixB.connect(trillBus);
+    trillBus.connect(f1);
+    trillBus.connect(f2);
     f1.connect(env);
     f2.connect(f2Gain);
     f2Gain.connect(env);
@@ -700,12 +736,12 @@ const soundEngine = {
     oscA.start(now);
     oscB.start(now);
     vib.start(now);
-    oscA.stop(now + cfg.dur + 0.04);
-    oscB.stop(now + cfg.dur + 0.04);
-    vib.stop(now + cfg.dur + 0.04);
+    oscA.stop(now + d + 0.04);
+    oscB.stop(now + d + 0.04);
+    vib.stop(now + d + 0.04);
   },
 
-  stopLoops() {
+stopLoops() {
     if(this.purrStopFn) {
       this.purrStopFn();
       this.purrStopFn = null;
@@ -713,6 +749,10 @@ const soundEngine = {
     if(this.growlStopFn) {
       this.growlStopFn();
       this.growlStopFn = null;
+    }
+    if(this.activeGrowlStopFn) {
+      this.activeGrowlStopFn();
+      this.activeGrowlStopFn = null;
     }
   },
 
@@ -829,53 +869,171 @@ const soundEngine = {
     };
   },
 
-  playGrowlBurst(duration = 0.56, withCrunch = false) {
+makeWarmCurve(drive) {
+    const samples = 512;
+    const curve = new Float32Array(samples);
+    const norm = Math.tanh(drive);
+    for(let i = 0; i < samples; i++) {
+      const x = (i * 2) / samples - 1;
+      curve[i] = Math.tanh(x * drive) / norm;
+    }
+    return curve;
+  },
+
+  playGrowlBurst(duration = 0.95, withCrunch = false) {
+    if(this.activeGrowlStopFn) this.activeGrowlStopFn();
     if(!this.ensureStarted() || this.muted) return;
     const now = this.ctx.currentTime;
+    const d = duration;
+    const mid = Math.min(0.5625, d * 0.6);
 
     const osc = this.ctx.createOscillator();
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(92, now);
-    osc.frequency.linearRampToValueAtTime(78, now + duration);
+    osc.setPeriodicWave(this.glottalWave);
+    osc.frequency.setValueAtTime(74, now);
+    osc.frequency.exponentialRampToValueAtTime(70, now + mid);
+    osc.frequency.exponentialRampToValueAtTime(67, now + d);
 
-    const flutter = this.ctx.createOscillator();
-    flutter.frequency.value = 23;
-    const flutterGain = this.ctx.createGain();
-    flutterGain.gain.value = 18;
-    flutter.connect(flutterGain);
-    flutterGain.connect(osc.frequency);
+    const subOsc = this.ctx.createOscillator();
+    subOsc.type = "triangle";
+    subOsc.frequency.setValueAtTime(37, now);
+    subOsc.frequency.exponentialRampToValueAtTime(35, now + mid);
+    subOsc.frequency.exponentialRampToValueAtTime(33.5, now + d);
 
-    const grit = this.ctx.createBufferSource();
-    grit.buffer = this.noiseBuffer;
-    const gritGain = this.ctx.createGain();
-    gritGain.gain.value = 0.28;
+    const oscGain = this.ctx.createGain();
+    oscGain.gain.value = 0.72;
+    const subGain = this.ctx.createGain();
+    subGain.gain.value = 0.30;
 
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.setValueAtTime(380, now);
-    filter.frequency.linearRampToValueAtTime(250, now + duration);
+    const flutterLfo = this.ctx.createOscillator();
+    flutterLfo.type = "triangle";
+    flutterLfo.frequency.value = 26;
 
+    const driftSrc = this.ctx.createBufferSource();
+    driftSrc.buffer = this.brownNoiseBuffer;
+    driftSrc.loop = true;
+    const driftLp = this.ctx.createBiquadFilter();
+    driftLp.type = "lowpass";
+    driftLp.frequency.value = 4;
+    const driftGain = this.ctx.createGain();
+    driftGain.gain.value = 2.8;
+    driftSrc.connect(driftLp);
+    driftLp.connect(driftGain);
+    driftGain.connect(flutterLfo.frequency);
+
+    const pitchVibGain = this.ctx.createGain();
+    pitchVibGain.gain.value = 3.0;
+    flutterLfo.connect(pitchVibGain);
+    pitchVibGain.connect(osc.frequency);
+
+    const depth = 0.78;
+    const ampModNode = this.ctx.createGain();
+    ampModNode.gain.value = 1 - depth * 0.5;
+    const ampDepth = this.ctx.createGain();
+    ampDepth.gain.value = depth * 0.5;
+    flutterLfo.connect(ampDepth);
+    ampDepth.connect(ampModNode.gain);
+
+    const throatNoise = this.ctx.createBufferSource();
+    throatNoise.buffer = this.brownNoiseBuffer;
+    throatNoise.loop = true;
+    const throatBp = this.ctx.createBiquadFilter();
+    throatBp.type = "bandpass";
+    throatBp.frequency.value = 320;
+    throatBp.Q.value = 1.0;
+    const throatNoiseGain = this.ctx.createGain();
+    throatNoiseGain.gain.value = 0.18;
+
+    const shaper = this.ctx.createWaveShaper();
+    shaper.curve = this.makeWarmCurve(1.55);
+
+    const hp = this.ctx.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = 45;
+
+    const fChest = this.ctx.createBiquadFilter();
+    fChest.type = "peaking";
+    fChest.frequency.value = 185;
+    fChest.Q.value = 1.2;
+    fChest.gain.value = 6;
+
+    const fMouth = this.ctx.createBiquadFilter();
+    fMouth.type = "peaking";
+    fMouth.Q.value = 2.0;
+    fMouth.gain.value = 7;
+    fMouth.frequency.setValueAtTime(420, now);
+    fMouth.frequency.exponentialRampToValueAtTime(400, now + mid);
+    fMouth.frequency.exponentialRampToValueAtTime(377, now + d);
+
+    const lp = this.ctx.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = 880;
+    lp.Q.value = 0.8;
+
+    const vol = 0.38;
+    const atk = Math.min(0.1, d * 0.3);
     const env = this.ctx.createGain();
     env.gain.setValueAtTime(0.0001, now);
-    env.gain.exponentialRampToValueAtTime(0.24, now + 0.06);
-    env.gain.exponentialRampToValueAtTime(0.18, now + duration * 0.72);
-    env.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    env.gain.linearRampToValueAtTime(vol, now + atk);
+    env.gain.linearRampToValueAtTime(vol * 0.85, now + d * 0.74);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + d);
 
-    osc.connect(filter);
-    grit.connect(gritGain);
-    gritGain.connect(filter);
-    filter.connect(env);
+    osc.connect(oscGain);
+    subOsc.connect(subGain);
+    throatNoise.connect(throatBp);
+    throatBp.connect(throatNoiseGain);
+
+    oscGain.connect(ampModNode);
+    subGain.connect(ampModNode);
+    throatNoiseGain.connect(ampModNode);
+
+    ampModNode.connect(shaper);
+    shaper.connect(hp);
+    hp.connect(fChest);
+    fChest.connect(fMouth);
+    fMouth.connect(lp);
+    lp.connect(env);
     env.connect(this.masterGain);
 
     osc.start(now);
-    flutter.start(now);
-    grit.start(now);
-    osc.stop(now + duration + 0.05);
-    flutter.stop(now + duration + 0.05);
-    grit.stop(now + duration + 0.05);
+    subOsc.start(now);
+    flutterLfo.start(now);
+    driftSrc.start(now);
+    throatNoise.start(now);
+
+    osc.stop(now + d + 0.08);
+    subOsc.stop(now + d + 0.08);
+    flutterLfo.stop(now + d + 0.08);
+    driftSrc.stop(now + d + 0.08);
+    throatNoise.stop(now + d + 0.08);
+
+    let stopped = false;
+    const stopBurst = () => {
+      if(stopped) return;
+      stopped = true;
+      if(this.activeGrowlStopFn === stopBurst) this.activeGrowlStopFn = null;
+      const stopAt = this.ctx.currentTime;
+      env.gain.cancelScheduledValues(stopAt);
+      env.gain.setValueAtTime(Math.max(0.0001, env.gain.value), stopAt);
+      env.gain.linearRampToValueAtTime(0.0001, stopAt + 0.05);
+      setTimeout(() => {
+        try {
+          osc.stop();
+          subOsc.stop();
+          flutterLfo.stop();
+          driftSrc.stop();
+          throatNoise.stop();
+        } catch(e) {
+        }
+      }, 70);
+    };
+
+    osc.onended = () => {
+      if(this.activeGrowlStopFn === stopBurst) this.activeGrowlStopFn = null;
+    };
+    this.activeGrowlStopFn = stopBurst;
 
     if(withCrunch) {
-      [0.14, 0.34].forEach(offset => {
+      [d * 0.22, d * 0.55].forEach(offset => {
         const pop = this.ctx.createOscillator();
         const popGain = this.ctx.createGain();
         pop.type = "triangle";
@@ -897,10 +1055,11 @@ const soundEngine = {
     let active = true;
     let timerId = null;
 
+    // 950 мс ричання плюс 500 мс паузи між повторами
     const loop = () => {
       if(!active) return;
-      this.playGrowlBurst(0.62, true);
-      timerId = setTimeout(loop, 1080);
+      this.playGrowlBurst(0.95, true);
+      timerId = setTimeout(loop, 1450);
     };
 
     loop();
@@ -994,14 +1153,14 @@ function renderGreetingStep() {
   if(step.state === 1) {
     catUnderCard.className = "catUnderCard cat-state-1";
     catUnderCard.innerHTML = getCatSvg(1);
-    soundEngine.playMeow("happy");
+    soundEngine.playMeow("chirp");
     return;
   }
 
   if(step.state === 2) {
     catOnScreen.className = "catOnScreen cat-state-2";
     catOnScreen.innerHTML = getCatSvg(2);
-    soundEngine.playMeow("curious");
+    soundEngine.playMeow("warm");
     return;
   }
 
@@ -1015,14 +1174,14 @@ function renderGreetingStep() {
     catOnScreen.style.height = `${Math.round(baseH * runCatScale)}px`;
     catOnScreen.style.animationDuration = `${durationSec.toFixed(2)}s`;
     catOnScreen.innerHTML = getCatSvg(3);
-    soundEngine.playMeow("happy");
+    soundEngine.playMeow("casual");
     return;
   }
 
   if(step.state === 4) {
     catOnScreen.className = "catOnScreen cat-state-4";
     catOnScreen.innerHTML = getCatSvg(4);
-    soundEngine.playMeow("normal");
+    soundEngine.playMeow("lazy");
     return;
   }
 
@@ -1044,9 +1203,9 @@ function renderGreetingStep() {
 function triggerAccept() {
   if(inviteAccepted) return;
   inviteAccepted = true;
+  soundEngine.stopLoops();
   soundEngine.startMusic();
-  soundEngine.playMeow("happy");
-  soundEngine.startPurr();
+  soundEngine.playMeow("warm");
   declineBtn.style.display = "none";
   finalCat.className = "catUnderCard cat-state-1";
   finalCat.innerHTML = getCatSvg(1);
@@ -1115,7 +1274,6 @@ soundToggle.addEventListener("click", (e) => {
       if(state === 6) soundEngine.startPurr();
       if(state === 5) soundEngine.startGrowl();
     }
-    if(finalScreen.classList.contains("active")) soundEngine.startPurr();
   }
 });
 
@@ -1172,7 +1330,10 @@ declineBtn.addEventListener("click", (e) => {
     setInviteCatMood("sadTears");
     soundEngine.playMeow("sad");
   }
-  if(declineCount === 8) setInviteCatMood("frown");
+  if(declineCount === 8) {
+    setInviteCatMood("frown");
+    soundEngine.playMeow("tremble");
+  }
 
   moveDeclineButtonRandomly();
 });
